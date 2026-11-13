@@ -50,5 +50,28 @@
     return new Date(ms);
   }
 
-  window.Sun = { sunset };
+  // Hours from sunrise to sunset (same formula and official sunrise/sunset definition).
+  // Used to find the day of equal day and night. Returns null where the sun does not rise or set.
+  function utHour(N, lat, lon, rising) {
+    const lngHour = lon / 15;
+    const t = N + (((rising ? 6 : 18) - lngHour) / 24);
+    const M = 0.9856 * t - 3.289;
+    const L = norm(M + 1.916 * Math.sin(M * rad) + 0.020 * Math.sin(2 * M * rad) + 282.634, 360);
+    let RA = norm(deg * Math.atan(0.91764 * Math.tan(L * rad)), 360);
+    RA = (RA + Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90) / 15;
+    const sinDec = 0.39782 * Math.sin(L * rad);
+    const cosDec = Math.cos(Math.asin(sinDec));
+    const cosH = (Math.cos(ZENITH * rad) - sinDec * Math.sin(lat * rad)) / (cosDec * Math.cos(lat * rad));
+    if (cosH > 1 || cosH < -1) return null;
+    const H = (rising ? 360 - deg * Math.acos(cosH) : deg * Math.acos(cosH)) / 15;
+    return norm(H + RA - 0.06571 * t - 6.622 - lngHour, 24);
+  }
+  function daylightHours(y, m, d, lat, lon) {
+    const N = dayOfYear(y, m, d);
+    const rise = utHour(N, lat, lon, true), set = utHour(N, lat, lon, false);
+    if (rise === null || set === null) return null;
+    return norm(set - rise, 24);
+  }
+
+  window.Sun = { sunset, daylightHours };
 })();

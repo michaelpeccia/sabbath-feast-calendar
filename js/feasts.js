@@ -12,7 +12,10 @@
 //   settings.yearStart = "equinox" | "aviv"              moon calendars
 //   settings.aviv[gYear] = "confirmed" | "next"
 //   settings.lunarStart = "sighted" | "conjunction"      lunar Sabbath month start
-//   settings.enochStart = "wed" | "sun" | "after"        Enoch year start
+//   settings.enochStart = "wed" | "sun" | "after" | "wedBeforeEqual" | "custom"   Enoch year start
+//   settings.equinoxBy = "astro" | "equal"               spring equinox: astronomical (about March 20)
+//                                                        or the day of equal day and night (Enoch's 9 and 9 parts)
+//   settings.enochDay1 = { "2027": "2027-03-10", ... }   custom: Day 1 the user set for each spring
 //   settings.qumranStart = "wedBefore" | "wedAfter"      Qumran year start
 
 (function () {
@@ -85,6 +88,26 @@
     return feasts;
   }
 
+  // ======================= SPRING EQUINOX =======================
+  // "astro": the astronomical equinox, when the sun crosses the equator (about March 20).
+  // "equal": the first day with 12 hours from sunrise to sunset (about March 16 or 17),
+  // when day and night are 9 parts each (1 Enoch 72). Measured where the crescent is
+  // sighted for the sighted moon, otherwise at the user's location.
+  function springEquinox(gYear, loc, settings, forceEqual) {
+    if (forceEqual || settings.equinoxBy === "equal") {
+      const method = methodOf(settings);
+      const sightedFromJerusalem = settings.sight !== "local" &&
+        (method === "sighted" || (method === "lunar" && (settings.lunarStart || "sighted") === "sighted"));
+      const place = sightedFromJerusalem || !loc ? JERUSALEM : loc;
+      for (let d = 1; d <= 40; d++) {
+        const real = addDays({ y: gYear, m: 2, d: 1 }, d - 1);
+        const h = Sun.daylightHours(real.y, real.m, real.d, place.lat, place.lon);
+        if (h !== null && h >= 12) return real;
+      }
+    }
+    return utcYmd(Astro.marchEquinox(gYear));
+  }
+
   // ======================= MOON CALENDARS =======================
 
   function baseEvening(moon, mode, settings, loc) {
@@ -117,7 +140,7 @@
     const mode = moonMode(settings);
     const phase = mode === "full" ? 0.5 : 0;
     const moons = Astro.phasesBetween(new Date(Date.UTC(gYear, 1, 1)), new Date(Date.UTC(gYear + 1, 5, 1)), phase);
-    const eqYmd = utcYmd(Astro.marchEquinox(gYear));
+    const eqYmd = springEquinox(gYear, loc, settings);
 
     // Month 1 by the equinox rule: the first month whose 14th day falls on or after the spring equinox.
     let first = -1;
@@ -169,7 +192,7 @@
     }
 
     return {
-      gYear, method, family: "moon", avivMode, avivState, yearStartConfirmed,
+      gYear, method, family: "moon", equinoxDate: toDate(eqYmd), equinoxEqual: settings.equinoxBy === "equal", avivMode, avivState, yearStartConfirmed,
       sightable: mode === "sighted",
       expected: feasts.some((f) => f.expected),
       feasts, months, sabbaths
@@ -182,9 +205,9 @@
   const ZADOK_EPOCH = { y: 2025, m: 2, d: 19 }; // Wednesday, March 19, 2025: year 1 of a 6-year priestly cycle
 
   // Calendar date of day 1 of the solar year that begins in the spring of gYear.
-  function solarYearStart(gYear, settings) {
+  function solarYearStart(gYear, loc, settings) {
     const method = methodOf(settings);
-    const eq = utcYmd(Astro.marchEquinox(gYear));
+    const eq = springEquinox(gYear, loc, settings);
     const WED = 3, SUN = 0;
 
     if (method === "zadok") {
@@ -196,6 +219,15 @@
       // The Wednesday on or before the equinox. A leap week falls when the equinox reaches a Wednesday.
       return addDays(eq, -((weekday(eq) - WED + 7) % 7));
     }
+    if (method === "enoch" && settings.enochStart === "wedBeforeEqual") {
+      // The Wednesday before the day of equal day and night (always the equal day, whatever the equinox setting).
+      const before = addDays(springEquinox(gYear, loc, settings, true), -1);
+      return addDays(before, -((weekday(before) - WED + 7) % 7));
+    }
+    if (method === "enoch" && settings.enochStart === "custom") {
+      const set = customDay1(gYear, settings);
+      if (set) return set.ymd;
+    }
     if (method === "enoch" && settings.enochStart === "after") {
       return addDays(eq, 1); // the day after the equinox
     }
@@ -203,10 +235,27 @@
     return addDays(eq, (target - weekday(eq) + 7) % 7); // first target weekday on or after the equinox
   }
 
+  // Custom Day 1: the date the user entered for this spring, or, for a year with no
+  // date entered, a 364-day count from the nearest year that has one (marked expected).
+  function parseYmd(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || "");
+    return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null;
+  }
+  function customDay1(gYear, settings) {
+    const map = settings.enochDay1 || {};
+    const exact = parseYmd(map[gYear]);
+    if (exact) return { ymd: exact, estimated: false };
+    const years = Object.keys(map).map(Number).filter((y) => parseYmd(map[y]));
+    if (!years.length) return null;
+    years.sort((a, b) => Math.abs(a - gYear) - Math.abs(b - gYear) || a - b);
+    const from = years[0];
+    return { ymd: addDays(parseYmd(map[from]), 364 * (gYear - from)), estimated: true, from };
+  }
+
   function buildSolarYear(gYear, loc, settings) {
     const method = methodOf(settings);
-    const day1 = solarYearStart(gYear, settings);
-    const next1 = solarYearStart(gYear + 1, settings);
+    const day1 = solarYearStart(gYear, loc, settings);
+    const next1 = solarYearStart(gYear + 1, loc, settings);
 
     const monthStart = [];
     let offset = 0;
@@ -235,14 +284,20 @@
       const prevIsSabbath = restartsWeek ? ((monthStart[0] + n - 1) % 7 === 0) : weekday(prev) === 6;
       if (prevIsSabbath) { ffDay = n; break; }
     }
-    const feasts = leviticusFeasts(dayOf, () => false, loc, ffDay, "Month 1, day " + ffDay + " (after the Sabbath that follows Unleavened Bread)");
+    const custom = method === "enoch" && settings.enochStart === "custom" ? customDay1(gYear, settings) : null;
+    const estimated = !!(custom && custom.estimated);
+    const feasts = leviticusFeasts(dayOf, () => estimated, loc, ffDay, "Month 1, day " + ffDay + " (after the Sabbath that follows Unleavened Bread)");
 
     const yearLength = dayNumber(next1) - dayNumber(day1);
     return {
       gYear, method, family: "solar",
+      equinoxDate: method === "zadok" ? null : toDate(springEquinox(gYear, loc, settings, method === "enoch" && settings.enochStart === "wedBeforeEqual")),
+      equinoxEqual: settings.equinoxBy === "equal" || (method === "enoch" && settings.enochStart === "wedBeforeEqual"),
       yearStartDate: toDate(day1),
+      customStart: custom ? (custom.estimated ? "estimated" : "set") : (method === "enoch" && settings.enochStart === "custom" ? "none" : null),
+      estimatedFrom: custom && custom.estimated ? custom.from : null,
       extraDays: yearLength - 364, // a leap week or the days added before the next year
-      expected: false, feasts, months, sabbaths
+      expected: estimated, feasts, months, sabbaths
     };
   }
 

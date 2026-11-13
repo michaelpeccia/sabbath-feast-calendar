@@ -1,4 +1,4 @@
-// Sabbath & Feast Days Calendar, version 0.9
+// Sabbath & Feast Days Calendar, version 0.11
 // Home screen: Sabbath countdown and next appointed time. Feasts tab: the year's dates.
 // The weekly Sabbath runs from sunset Friday to sunset Saturday.
 
@@ -276,7 +276,11 @@
       note = "Year begins at sunset " + shortDay(new Date(yr.yearStartDate.getTime() - 86400000)) + ". 364 days, months of 30, 30 and 31 days.";
       if (yr.extraDays === 7) note += " A leap week comes after this year.";
       else if (yr.extraDays > 0) note += " " + yr.extraDays + " day" + (yr.extraDays > 1 ? "s" : "") + " outside the count come after this year.";
+      if (yr.customStart === "estimated") note += " Day 1 for this year is estimated 364 days from your " + yr.estimatedFrom + " date. Set this year's Day 1 in the calendar settings above.";
+      if (yr.customStart === "none") note = "Enter your Day 1 date in the calendar settings above. Until then this uses the first Wednesday on or after the equinox. " + note;
     }
+    if (yr.equinoxDate) note += (note ? " " : "") + "Spring equinox used: " +
+      (yr.equinoxEqual ? "equal day and night, " : "astronomical, ") + shortDay(yr.equinoxDate) + ".";
     if (yr.family === "rabbinic") note = "The calculated Hebrew calendar. Firstfruits uses the rabbinic count (16 Nisan).";
     $("yr-note").textContent = note;
 
@@ -338,7 +342,7 @@
     conjunction: "Months begin after the astronomical new moon. Weekly Sabbath on Saturday.",
     full: "Months begin after the full moon. Weekly Sabbath on Saturday.",
     lunar: "Months begin with the new moon. The weekly Sabbath falls on days 8, 15, 22 and 29 of each month, so it moves through the week.",
-    enoch: "364-day year from 1 Enoch 72 to 82, four seasons of 91 days. Choose how the year starts.",
+    enoch: "364-day year from 1 Enoch 72 to 82, four seasons of 91 days. Choose how the year starts, or enter your own Day 1.",
     qumran: "The 364-day priestly calendar of the Dead Sea Scrolls. The year starts on a Wednesday, the fourth day, when the lights were made.",
     zadok: "The Qumran calendar kept on a 6-year priestly cycle, with a leap week at the start of each cycle (most recently March 19, 2025).",
     rabbinic: "The fixed Hebrew calendar used by most Jewish congregations, matching published Jewish calendars."
@@ -351,6 +355,8 @@
     $("sel-method").value = m;
     $("method-note").textContent = METHOD_NOTES[m] || "";
     $("sel-sight").value = settings.sight;
+    $("sel-equinox").value = settings.equinoxBy || "astro";
+    $("equinox-wrap").hidden = m === "rabbinic" || m === "zadok" || (m === "enoch" && settings.enochStart === "wedBeforeEqual");
     $("sel-yearstart").value = settings.yearStart || "equinox";
     $("sel-lunarstart").value = lunarStart;
     $("sel-enochstart").value = settings.enochStart || "wed";
@@ -359,6 +365,8 @@
     $("yearstart-wrap").hidden = !isMoon;
     $("lunarstart-wrap").hidden = m !== "lunar";
     $("enochstart-wrap").hidden = m !== "enoch";
+    $("enochday1-wrap").hidden = !(m === "enoch" && settings.enochStart === "custom");
+    renderEnochDays();
     $("qumranstart-wrap").hidden = m !== "qumran";
     $("sel-father").value = settings.fatherName || "YHWH";
     $("sel-son").value = settings.sonName || "Yahshua";
@@ -368,6 +376,10 @@
     settings.method = e.target.value;
     saveSettings(); syncSettingsUI(); viewYear = null; refreshAll(); tick();
   });
+  $("sel-equinox").addEventListener("change", (e) => {
+    settings.equinoxBy = e.target.value;
+    saveSettings(); viewYear = null; refreshAll(); tick();
+  });
   $("sel-sight").addEventListener("change", (e) => {
     settings.sight = e.target.value;
     saveSettings(); viewYear = null; refreshAll();
@@ -376,6 +388,35 @@
     settings.yearStart = e.target.value;
     saveSettings(); viewYear = null; refreshAll();
   });
+  // ---- Enoch: the user's own Day 1 for each year
+  function renderEnochDays() {
+    const map = settings.enochDay1 || {};
+    const years = Object.keys(map).sort();
+    $("enochday1-list").innerHTML = years.map((y) => {
+      const p = map[y].split("-");
+      const d = new Date(+p[0], +p[1] - 1, +p[2]);
+      return "<li>" + y + ": Day 1 is " + d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) +
+        ' <button type="button" class="pill" data-day1="' + y + '">Remove</button></li>';
+    }).join("") || '<li class="muted">No Day 1 saved yet.</li>';
+  }
+  $("btn-enochday1").addEventListener("click", () => {
+    const v = $("in-enochday1").value; // yyyy-mm-dd
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    const month = +v.slice(5, 7);
+    if (month < 2 || month > 5) { $("enochday1-msg").textContent = "Day 1 should fall between February and May, near the spring equinox."; return; }
+    $("enochday1-msg").textContent = "";
+    settings.enochDay1 = settings.enochDay1 || {};
+    settings.enochDay1[v.slice(0, 4)] = v;
+    $("in-enochday1").value = "";
+    saveSettings(); syncSettingsUI(); viewYear = null; refreshAll(); tick();
+  });
+  $("enochday1-list").addEventListener("click", (e) => {
+    const y = e.target.dataset && e.target.dataset.day1;
+    if (!y || !settings.enochDay1) return;
+    delete settings.enochDay1[y];
+    saveSettings(); syncSettingsUI(); viewYear = null; refreshAll(); tick();
+  });
+
   [["sel-lunarstart", "lunarStart"], ["sel-enochstart", "enochStart"], ["sel-qumranstart", "qumranStart"]].forEach(([id, key]) => {
     $(id).addEventListener("change", (e) => {
       settings[key] = e.target.value;

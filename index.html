@@ -89,6 +89,12 @@
             </select>
           </label>
           <p class="muted small-text" id="method-note"></p>
+          <label id="equinox-wrap">Spring equinox by
+            <select id="sel-equinox">
+              <option value="astro">Astronomical (about March 20)</option>
+              <option value="equal">Equal day and night, Enoch's 9 and 9 parts (about March 17)</option>
+            </select>
+          </label>
           <label id="lunarstart-wrap" hidden>Lunar Sabbath months begin by
             <select id="sel-lunarstart">
               <option value="sighted">First visible crescent</option>
@@ -100,8 +106,19 @@
               <option value="wed">First Wednesday on or after the equinox</option>
               <option value="sun">First Sunday on or after the equinox</option>
               <option value="after">The day after the equinox (Sabbath every 7th day of the year)</option>
+              <option value="wedBeforeEqual">The Wednesday before equal day and night (9 and 9 parts)</option>
+              <option value="custom">A date I set (my own Day 1)</option>
             </select>
           </label>
+          <div id="enochday1-wrap" hidden>
+            <label>First day of the year (Day 1)
+              <input id="in-enochday1" type="date">
+            </label>
+            <button type="button" id="btn-enochday1">Save Day 1</button>
+            <p class="small-text" id="enochday1-msg"></p>
+            <p class="muted small-text">Enter the Day 1 your calendar teacher gives for the year. Feasts are counted from it with months of 30, 30 and 31 days. Years without a date are estimated 364 days on and marked expected until you set them.</p>
+            <ul id="enochday1-list" class="small-text"></ul>
+          </div>
           <label id="qumranstart-wrap" hidden>Qumran year starts on
             <select id="sel-qumranstart">
               <option value="wedBefore">Wednesday on or before the equinox</option>
