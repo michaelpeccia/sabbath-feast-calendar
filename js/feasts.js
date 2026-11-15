@@ -1,5 +1,5 @@
 // Feast and Sabbath calendar for every calendar the app offers.
-// A biblical day runs from sunset to sunset. "Day n" below means the daylight date
+// A biblical day runs from sunset to sunset by default (settings.dayStart can change it). "Day n" below means the daylight date
 // of day n; it begins at sunset the evening before.
 //
 // Calendars (settings.method):
@@ -35,6 +35,27 @@
   function fromDate(d) { return { y: d.getFullYear(), m: d.getMonth(), d: d.getDate() }; }
   function utcYmd(d) { return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() }; }
   function sunsetAt(ymd, place) { return Sun.sunset(ymd.y, ymd.m, ymd.d, place.lat, place.lon); }
+  function sunriseAt(ymd, place) { return Sun.sunrise(ymd.y, ymd.m, ymd.d, place.lat, place.lon); }
+
+  // ---------- when a day begins and ends (settings.dayStart) ----------
+  //   "sunset"   sunset to sunset (the evening before the daylight date). Default.
+  //   "sunrise"  sunrise to sunrise (the next morning).
+  //   "daylight" sunrise to sunset (the daylight hours only).
+  let DAY_MODE = "sunset";
+  function useSettings(settings) { DAY_MODE = (settings && settings.dayStart) || "sunset"; }
+  function dayStart(ymd, place) {
+    return DAY_MODE === "sunset" ? sunsetAt(addDays(ymd, -1), place) : sunriseAt(ymd, place);
+  }
+  function dayEnd(ymd, place) {
+    return DAY_MODE === "sunrise" ? sunriseAt(addDays(ymd, 1), place) : sunsetAt(ymd, place);
+  }
+  // Words for the app's text: { start: "sunset", end: "sunset" } and so on.
+  function edgeWords(settings) {
+    const m = (settings && settings.dayStart) || "sunset";
+    return m === "sunrise" ? { start: "sunrise", end: "sunrise" }
+         : m === "daylight" ? { start: "sunrise", end: "sunset" }
+         : { start: "sunset", end: "sunset" };
+  }
   function sameOrAfter(a, b) {
     return a.y !== b.y ? a.y > b.y : a.m !== b.m ? a.m > b.m : a.d >= b.d;
   }
@@ -58,8 +79,8 @@
       const firstDaylight = dayOf(month, firstDay);
       const lastDaylight = dayOf(month, lastDay);
       return {
-        start: sunsetAt(addDays(firstDaylight, -1), loc),
-        end: sunsetAt(lastDaylight, loc),
+        start: dayStart(firstDaylight, loc),
+        end: dayEnd(lastDaylight, loc),
         firstDate: toDate(firstDaylight),
         lastDate: toDate(lastDaylight),
         expected: isExpected(month)
@@ -77,7 +98,7 @@
     const sh = addDays(ff, 49);
     feasts.push({
       key: "shavuot", name: "Shavuot (Weeks)", ref: "Leviticus 23:15-21", dayLabel: "50 days from Firstfruits",
-      start: sunsetAt(addDays(sh, -1), loc), end: sunsetAt(sh, loc),
+      start: dayStart(sh, loc), end: dayEnd(sh, loc),
       firstDate: toDate(sh), lastDate: toDate(sh), expected: isExpected(1)
     });
 
@@ -158,7 +179,7 @@
     for (let n = 1; n <= 13 && first + n - 1 < moons.length; n++) {
       const mo = makeMonth(moons[first + n - 1], mode, settings, loc);
       mo.n = n;
-      mo.start = sunsetAt(mo.evening, loc);
+      mo.start = dayStart(addDays(mo.evening, 1), loc);
       mo.date = toDate(addDays(mo.evening, 1));
       months.push(mo);
     }
@@ -264,7 +285,7 @@
     const dayOf = (month, day) => addDays(day1, monthStart[month - 1] + day - 1);
     const months = SOLAR_MONTH_LENGTHS.map((len, i) => {
       const date = dayOf(i + 1, 1);
-      return { n: i + 1, key: "s" + gYear + "-" + (i + 1), start: sunsetAt(addDays(date, -1), loc), date: toDate(date), confirmed: true, length: len };
+      return { n: i + 1, key: "s" + gYear + "-" + (i + 1), start: dayStart(date, loc), date: toDate(date), confirmed: true, length: len };
     });
 
     // Weekly Sabbath: Saturday when the year starts on a set weekday. With the
@@ -354,7 +375,7 @@
     const months = [];
     for (let m = 1; m <= 12; m++) {
       const date = dayOf(m, 1);
-      months.push({ n: m, label: names[m - 1], key: "h" + gYear + "-" + m, start: sunsetAt(addDays(date, -1), loc), date: toDate(date), confirmed: true });
+      months.push({ n: m, label: names[m - 1], key: "h" + gYear + "-" + m, start: dayStart(date, loc), date: toDate(date), confirmed: true });
     }
     return { gYear, method: "rabbinic", family: "rabbinic", expected: false, feasts, months, sabbaths: null };
   }
@@ -362,6 +383,7 @@
   // ======================= PUBLIC =======================
 
   function buildYear(gYear, loc, settings) {
+    useSettings(settings);
     const method = methodOf(settings);
     if (SOLAR.indexOf(method) >= 0) return buildSolarYear(gYear, loc, settings);
     if (method === "rabbinic") return buildRabbinicYear(gYear, loc);
@@ -379,9 +401,10 @@
     return null;
   }
 
-  // The current or next weekly Sabbath: { start, end } as sunset times.
+  // The current or next weekly Sabbath: { start, end }, following settings.dayStart.
   // Saturday for most calendars; follows the calendar for the lunar Sabbath and Enoch's day-after-equinox start.
   function findSabbath(now, loc, settings) {
+    useSettings(settings);
     const y = now.getFullYear();
     let days = null;
     for (const gy of [y - 1, y]) {
@@ -391,8 +414,8 @@
     if (days) {
       days.sort((a, b) => dayNumber(a) - dayNumber(b));
       for (const day of days) {
-        const end = sunsetAt(day, loc);
-        if (end && end > now) return { start: sunsetAt(addDays(day, -1), loc), end };
+        const end = dayEnd(day, loc);
+        if (end && end > now) return { start: dayStart(day, loc), end };
       }
       return null;
     }
@@ -400,8 +423,8 @@
     for (let i = -1; i <= 8; i++) {
       const sat = addDays(today, i);
       if (weekday(sat) !== 6) continue;
-      const start = sunsetAt(addDays(sat, -1), loc);
-      const end = sunsetAt(sat, loc);
+      const start = dayStart(sat, loc);
+      const end = dayEnd(sat, loc);
       if (!start || !end) return null;
       if (end > now) return { start, end };
     }
@@ -426,5 +449,5 @@
     return null;
   }
 
-  window.Feasts = { buildYear, nextFeast, findSabbath, sightingDue, MOON, SOLAR, _h: { hFixed, rdToYmd } };
+  window.Feasts = { buildYear, edgeWords, nextFeast, findSabbath, sightingDue, MOON, SOLAR, _h: { hFixed, rdToYmd } };
 })();

@@ -89,6 +89,14 @@
             </select>
           </label>
           <p class="muted small-text" id="method-note"></p>
+          <label>A day begins and ends at
+            <select id="sel-daystart">
+              <option value="sunset">Sunset to sunset (evening to evening)</option>
+              <option value="sunrise">Sunrise to sunrise (morning to morning)</option>
+              <option value="daylight">Sunrise to sunset (daylight hours only)</option>
+            </select>
+          </label>
+          <p class="muted small-text">Sets the hours for the weekly Sabbath and every feast day. The dates stay the same.</p>
           <label id="equinox-wrap">Spring equinox by
             <select id="sel-equinox">
               <option value="astro">Astronomical (about March 20)</option>
@@ -242,12 +250,12 @@
             <span>Before the Sabbath begins</span>
           </label>
           <select id="rem-before-lead" aria-label="How early to remind you before the Sabbath">
-            <option value="15">15 minutes before sunset</option>
-            <option value="30">30 minutes before sunset</option>
-            <option value="60">1 hour before sunset</option>
-            <option value="120">2 hours before sunset</option>
-            <option value="180">3 hours before sunset</option>
-            <option value="360">6 hours before sunset</option>
+            <option value="15">15 minutes before it begins</option>
+            <option value="30">30 minutes before it begins</option>
+            <option value="60">1 hour before it begins</option>
+            <option value="120">2 hours before it begins</option>
+            <option value="180">3 hours before it begins</option>
+            <option value="360">6 hours before it begins</option>
             <option value="-1">The morning of (9 AM)</option>
           </select>
           <label class="rem-row" for="rem-start">
@@ -263,9 +271,9 @@
             <span>Before each feast</span>
           </label>
           <select id="rem-feast-lead" aria-label="How early to remind you before each feast">
-            <option value="60">1 hour before sunset</option>
-            <option value="180">3 hours before sunset</option>
-            <option value="360">6 hours before sunset</option>
+            <option value="60">1 hour before it begins</option>
+            <option value="180">3 hours before it begins</option>
+            <option value="360">6 hours before it begins</option>
             <option value="1440">1 day before</option>
             <option value="2880">2 days before</option>
             <option value="10080">1 week before</option>

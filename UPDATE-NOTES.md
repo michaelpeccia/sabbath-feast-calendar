@@ -1,29 +1,31 @@
-# Version 0.11 update: equinox setting and two new Enoch year starts
+# Version 0.12 update: choose when a day begins
 
 ## What's new
 
-**1. Spring equinox by** (Feasts tab > Calendar, for every calendar except Rabbinic and Zadok)
-- Astronomical (about March 20): when the sun crosses the equator. This is the old behavior and still the default.
-- Equal day and night, Enoch's 9 and 9 parts (about March 17): the first day with 12 hours from sunrise to sunset.
-  For the sighted moon it is measured where the crescent is sighted (Jerusalem or My location).
-  For everything else it is measured at your location.
-The year note now says which equinox date was used, for example "Spring equinox used: equal day and night, Wed, Mar 17."
+**A day begins and ends at** (Feasts tab > Calendar, right under "Which calendar")
+- Sunset to sunset (evening to evening). The old behavior and still the default.
+- Sunrise to sunrise (morning to morning).
+- Sunrise to sunset (daylight hours only).
 
-**2. Enoch year starts on: The Wednesday before equal day and night (9 and 9 parts)**
-This is Daveed's calendar as best we can tell from his dates (he has not confirmed 2028 yet).
-Day 1 is the Wednesday before the first day with 12 hours of daylight. Most years are 364 days;
-some run 371 so the year stays in season. Matches his 2026 (March 11) and 2027 (March 10, every feast).
-Coming up: 2028 Wednesday, March 15; 2029 March 14; 2030 March 13.
+It changes the hours, not the dates. It works with every calendar and sets the times for:
+the Sabbath countdown, the weekly Sabbath times, every feast, the month starts,
+reminders, and the home-screen widget. The crescent watch still says "at sunset,"
+since the moon is looked for at sunset either way.
 
-**3. Enoch year starts on: A date I set (my own Day 1)**
-Enter the Day 1 your teacher gives and tap Save Day 1. Feasts count from it. Years without a date
-are estimated 364 days on and marked expected.
+Example, Tulsa, Sabbath of Nov 21, 2026:
+- Sunset to sunset: Fri 5:13 PM to Sat 5:12 PM
+- Sunrise to sunrise: Sat 7:06 AM to Sun 7:07 AM
+- Sunrise to sunset: Sat 7:06 AM to Sat 5:12 PM
 
-## Michael's own settings
+The reminder lead times now read "before it begins" instead of "before sunset."
 
-Feasts tab > Which calendar: Sighted moon > Spring equinox by: Equal day and night >
-Crescent sighted from: My location.
-From 2025 to 2040 only 2030 changes: Passover moves from April 17 to March 19, 2030.
+## Daveed's Enoch calendar
+
+He confirmed Wednesday, March 8, 2028 as his First Day. That is a straight 364-day count from
+his 2026 (March 11) and 2027 (March 10), NOT "the Wednesday before equal day and night"
+(that option gives March 15, 2028). He should use "A date I set (my own Day 1)" and enter
+March 10, 2027. The app then shows March 8, 2028, March 7, 2029, March 6, 2030 as expected.
+When he sends his 7-year list, enter each year so the leap week lands where he puts it.
 
 ---
 
@@ -43,7 +45,7 @@ cp /storage/emulated/0/Download/sabbath-feast-calendar.zip ~
 unzip -o sabbath-feast-calendar.zip
 cd sabbath-feast-calendar
 git add .
-git commit -m "v0.11: equinox setting, Enoch Wednesday-before-equal-day and custom Day 1"
+git commit -m "v0.12: choose when a day begins (sunset, sunrise, or daylight)"
 git push
 gh run watch
 ```
@@ -65,7 +67,7 @@ Create new release > upload the .aab from the `sabbath-aab` folder.
 Release notes (copy this):
 
 ```
-New: choose how the spring equinox is found, astronomical (about March 20) or equal day and night by Enoch's 9 and 9 parts (about March 17). Enoch calendar users can start the year on the Wednesday before equal day and night, or set their own Day 1. Find both on the Feasts tab under Calendar.
+New: choose when your day begins. Sunset to sunset, sunrise to sunrise, or sunrise to sunset (daylight only). It sets the hours for the Sabbath, every feast, reminders and the widget. Find it on the Feasts tab under Calendar.
 ```
 
 Tap Next, then Save and publish.

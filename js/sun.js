@@ -1,4 +1,4 @@
-// Sunset calculator. Runs fully offline on the phone.
+// Sunset and sunrise calculator. Runs fully offline on the phone.
 // Based on the NOAA / Almanac for Computers sunrise-sunset formula.
 // Accurate to about 1 to 2 minutes, which is fine for Sabbath times.
 
@@ -73,5 +73,18 @@
     return norm(set - rise, 24);
   }
 
-  window.Sun = { sunset, daylightHours };
+  // Returns a Date for sunrise on the given calendar day, or null where the sun does not rise.
+  function sunrise(y, m, d, lat, lon) {
+    const N = dayOfYear(y, m, d);
+    const UT = utHour(N, lat, lon, true);
+    if (UT === null) return null;
+    const lngHour = lon / 15;
+    let ms = Date.UTC(y, m, d) + UT * 3600000;
+    const expected = Date.UTC(y, m, d) + (6 - lngHour) * 3600000; // local sunrise is near 06:00 solar time
+    while (ms - expected > 12 * 3600000) ms -= 86400000;
+    while (expected - ms > 12 * 3600000) ms += 86400000;
+    return new Date(ms);
+  }
+
+  window.Sun = { sunset, sunrise, daylightHours };
 })();

@@ -1,6 +1,7 @@
-// Sabbath & Feast Days Calendar, version 0.11
+// Sabbath & Feast Days Calendar, version 0.12
 // Home screen: Sabbath countdown and next appointed time. Feasts tab: the year's dates.
-// The weekly Sabbath runs from sunset Friday to sunset Saturday.
+// The weekly Sabbath runs from sunset Friday to sunset Saturday by default; settings.dayStart
+// can make days run sunrise to sunrise, or sunrise to sunset (daylight only).
 
 (function () {
   const STORE_KEY = "sfc-location";
@@ -55,7 +56,7 @@
     if (!sab) {
       $("cd-label").textContent = "Sabbath times";
       $("cd-timer").textContent = "--:--:--";
-      $("cd-when").textContent = "The sun does not set at this location this week.";
+      $("cd-when").textContent = "The sun does not rise or set at this location this week.";
       return;
     }
 
@@ -63,7 +64,7 @@
     card.classList.toggle("in-sabbath", inSabbath);
     $("cd-label").textContent = inSabbath ? "Shabbat Shalom! Sabbath ends in" : "Sabbath begins in";
     $("cd-timer").textContent = formatCountdown((inSabbath ? sab.end : sab.start) - now);
-    $("cd-when").textContent = "at sunset " + formatWhen(inSabbath ? sab.end : sab.start);
+    $("cd-when").textContent = "at " + (inSabbath ? W().end : W().start) + " " + formatWhen(inSabbath ? sab.end : sab.start);
 
     $("week-card").hidden = false;
     $("t-start").textContent = formatWhen(sab.start);
@@ -165,6 +166,10 @@
   renderSwatches();
   $("sel-widget-theme").value = settings.widgetTheme || "match";
 
+  // "sunset" or "sunrise" for the start and end of a day, from the day-start setting.
+  function W() { return Feasts.edgeWords(settings); }
+  function cap1(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+
   function shortDay(date) {
     return date.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric" });
   }
@@ -172,7 +177,7 @@
     return date.toLocaleString(undefined, { hour: "numeric", minute: "2-digit" });
   }
   function spanText(f) {
-    return "Sunset " + shortDay(new Date(f.start)) + " to sunset " + shortDay(new Date(f.end));
+    return cap1(W().start) + " " + shortDay(new Date(f.start)) + " to " + W().end + " " + shortDay(new Date(f.end));
   }
   function expectedTag(isExpected) {
     return isExpected ? '<span class="tag">expected</span>' : "";
@@ -201,10 +206,10 @@
 
     let line;
     if (f.start <= now) {
-      line = "Happening now. Ends at sunset " + shortDay(f.end) + ", " + shortTime(f.end);
+      line = "Happening now. Ends at " + W().end + " " + shortDay(f.end) + ", " + shortTime(f.end);
     } else {
       const days = Math.ceil((f.start - now) / 86400000);
-      line = "Begins at sunset " + shortDay(f.start) + ", " + shortTime(f.start) +
+      line = "Begins at " + W().start + " " + shortDay(f.start) + ", " + shortTime(f.start) +
              " (" + (days === 1 ? "1 day" : days + " days") + ")";
     }
     box.dataset.page = f.key;
@@ -273,7 +278,7 @@
     let note = "";
     if (yr.expected) note = "Dates marked expected are calculated. Confirm them below as reports come in.";
     if (yr.family === "solar") {
-      note = "Year begins at sunset " + shortDay(new Date(yr.yearStartDate.getTime() - 86400000)) + ". 364 days, months of 30, 30 and 31 days.";
+      note = "Year begins at " + W().start + " " + shortDay(W().start === "sunset" ? new Date(yr.yearStartDate.getTime() - 86400000) : yr.yearStartDate) + ". 364 days, months of 30, 30 and 31 days.";
       if (yr.extraDays === 7) note += " A leap week comes after this year.";
       else if (yr.extraDays > 0) note += " " + yr.extraDays + " day" + (yr.extraDays > 1 ? "s" : "") + " outside the count come after this year.";
       if (yr.customStart === "estimated") note += " Day 1 for this year is estimated 364 days from your " + yr.estimatedFrom + " date. Set this year's Day 1 in the calendar settings above.";
@@ -290,9 +295,9 @@
     if (yr.avivMode) {
       const m1 = yr.months[0];
       let status;
-      if (yr.avivState === "confirmed") status = "Aviv confirmed. Month 1 begins at sunset " + shortDay(m1.start) + ".";
-      else if (yr.avivState === "next") status = "Not aviv, so month 1 moved a month later. It begins at sunset " + shortDay(m1.start) + ".";
-      else status = "Month 1 is expected to begin at sunset " + shortDay(m1.start) + ". Confirm once the barley reports are in.";
+      if (yr.avivState === "confirmed") status = "Aviv confirmed. Month 1 begins at " + W().start + " " + shortDay(m1.start) + ".";
+      else if (yr.avivState === "next") status = "Not aviv, so month 1 moved a month later. It begins at " + W().start + " " + shortDay(m1.start) + ".";
+      else status = "Month 1 is expected to begin at " + W().start + " " + shortDay(m1.start) + ". Confirm once the barley reports are in.";
       $("aviv-status").textContent = status;
       $("aviv-buttons").innerHTML = yr.avivState
         ? '<button type="button" class="pill" data-aviv="reset">Undo</button>'
@@ -323,7 +328,7 @@
           '<button type="button" class="pill" data-key="' + m.key + '" data-act="earlier">Seen a day earlier</button>' +
           ((m.shift || m.confirmed) ? '<button type="button" class="pill" data-key="' + m.key + '" data-act="reset">Reset</button>' : "") +
         "</div>";
-      return "<li><span>Month " + m.n + (m.label ? " (" + m.label + ")" : "") + ": begins at sunset " + shortDay(m.start) + note + "</span>" +
+      return "<li><span>Month " + m.n + (m.label ? " (" + m.label + ")" : "") + ": begins at " + W().start + " " + shortDay(m.start) + note + "</span>" +
         (sighted ? (m.confirmed ? ' <span class="tag ok">sighted</span>' : expectedTag(true)) : "") +
         buttons + "</li>";
     }).join("");
@@ -368,6 +373,7 @@
     $("enochday1-wrap").hidden = !(m === "enoch" && settings.enochStart === "custom");
     renderEnochDays();
     $("qumranstart-wrap").hidden = m !== "qumran";
+    $("sel-daystart").value = settings.dayStart || "sunset";
     $("sel-father").value = settings.fatherName || "YHWH";
     $("sel-son").value = settings.sonName || "Yahshua";
   }
@@ -379,6 +385,10 @@
   $("sel-equinox").addEventListener("change", (e) => {
     settings.equinoxBy = e.target.value;
     saveSettings(); viewYear = null; refreshAll(); tick();
+  });
+  $("sel-daystart").addEventListener("change", (e) => {
+    settings.dayStart = e.target.value;
+    saveSettings(); refreshAll(); tick();
   });
   $("sel-sight").addEventListener("change", (e) => {
     settings.sight = e.target.value;
@@ -461,7 +471,7 @@
     const now = new Date();
     let gy = now.getFullYear();
     if (key === "sabbath") {
-      dates = "Every seventh day, from sunset to sunset.";
+      dates = "Every seventh day, from " + W().start + " to " + W().end + ".";
     } else if (loc) {
       gy = viewYear !== null ? viewYear : (Feasts.nextFeast(now, loc, settings) || { gYear: gy }).gYear;
       const yr = Feasts.buildYear(gy, loc, settings);

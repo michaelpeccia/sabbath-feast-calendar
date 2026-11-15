@@ -95,10 +95,10 @@
         } else {
           at = new Date(sab.start.getTime() - p.beforeLead * 60000);
         }
-        add(at, "Sabbath begins at sunset",
+        add(at, "Sabbath begins at " + Feasts.edgeWords(ctx.getSettings()).start,
           "The Sabbath begins " + dayText(sab.start) + " at " + timeText(sab.start) + ". Time to finish preparing.");
       }
-      if (p.atStart) add(sab.start, "Shabbat Shalom", "The Sabbath has begun. It ends at sunset " + dayText(sab.end) + ", " + timeText(sab.end) + ".");
+      if (p.atStart) add(sab.start, "Shabbat Shalom", "The Sabbath has begun. It ends at " + Feasts.edgeWords(ctx.getSettings()).end + " " + dayText(sab.end) + ", " + timeText(sab.end) + ".");
       if (p.atEnd) add(sab.end, "The Sabbath has ended", "Have a blessed week.");
     }
 
@@ -106,7 +106,7 @@
       for (const f of upcomingFeasts(365)) {
         const at = new Date(f.start.getTime() - p.feastLead * 60000);
         add(at, f.name + " begins " + leadText(p.feastLead),
-          f.name + " begins at sunset " + dayText(f.start) + ", " + timeText(f.start) + ". " + f.ref + ".");
+          f.name + " begins at " + Feasts.edgeWords(ctx.getSettings()).start + " " + dayText(f.start) + ", " + timeText(f.start) + ". " + f.ref + ".");
       }
     }
     list.sort((a, b) => a.at - b.at);
@@ -159,6 +159,8 @@
     const data = {
       updated: Date.now(),
       theme,
+      startWord: Feasts.edgeWords(st).start,
+      endWord: Feasts.edgeWords(st).end,
       sabbaths: upcomingSabbaths(WIDGET_SABBATHS).map((s) => ({ start: s.start.getTime(), end: s.end.getTime() })),
       feasts: upcomingFeasts(400).slice(0, 12).map((f) => ({ name: f.name, start: f.start.getTime(), end: f.end.getTime() }))
     };

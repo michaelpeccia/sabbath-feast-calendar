@@ -81,6 +81,9 @@ public class SabbathWidget extends AppWidgetProvider {
             if (json != null) {
                 JSONObject data = new JSONObject(json);
                 theme = data.optString("theme", "midnight");
+                String startWord = data.optString("startWord", "sunset");
+                String endWord = data.optString("endWord", "sunset");
+                String startCap = startWord.substring(0, 1).toUpperCase() + startWord.substring(1);
                 long now = System.currentTimeMillis();
                 boolean found = false;
 
@@ -92,15 +95,15 @@ public class SabbathWidget extends AppWidgetProvider {
                     if (end <= now) continue;
                     if (start <= now) {
                         label = "Shabbat Shalom";
-                        when = "Ends at sunset " + dayTime(end);
+                        when = "Ends at " + endWord + " " + dayTime(end);
                         countdown = untilText(end - now);
                     } else {
                         label = "Sabbath begins";
-                        when = "Sunset " + dayTime(start);
+                        when = startCap + " " + dayTime(start);
                         countdown = untilText(start - now);
                     }
                     // Large widget: the line that is not already shown above.
-                    range = start <= now ? "Began at sunset " + dayTime(start) : "Ends at sunset " + dayTime(end);
+                    range = start <= now ? "Began at " + startWord + " " + dayTime(start) : "Ends at " + endWord + " " + dayTime(end);
                     found = true;
                     break;
                 }
