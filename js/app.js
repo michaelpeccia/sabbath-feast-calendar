@@ -1,4 +1,4 @@
-// Sabbath & Feast Days Calendar, version 0.12
+// Sabbath & Feast Days Calendar, version 0.13
 // Home screen: Sabbath countdown and next appointed time. Feasts tab: the year's dates.
 // The weekly Sabbath runs from sunset Friday to sunset Saturday by default; settings.dayStart
 // can make days run sunrise to sunrise, or sunrise to sunset (daylight only).
