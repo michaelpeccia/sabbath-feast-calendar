@@ -173,11 +173,12 @@ public class SabbathWidget extends AppWidgetProvider {
         int[] z = size(context, manager, id);
         RemoteViews views;
         if (Build.VERSION.SDK_INT >= 31) {
-            // Some home screens (Motorola's for one) report less room than the widget
-            // really gets. Android picks the largest of these that fits the true size.
+            // Some home screens (Motorola's for one) give a taller or narrower space than
+            // they report. Android picks the largest of these that fits the true size.
+            // It allows 16 at most.
             Map<SizeF, RemoteViews> all = new HashMap<>();
-            for (int w : new int[] { z[0], z[0] + 16 }) {
-                for (int h : new int[] { z[1] - 12, z[1], z[1] + 12, z[1] + 24, z[1] + 36 }) {
+            for (int w : new int[] { z[0] * 84 / 100, z[0] * 92 / 100, z[0] }) {
+                for (int h : new int[] { z[1] - 12, z[1] + 4, z[1] + 20, z[1] + 34 }) {
                     all.put(new SizeF(w, h), build(context, words, w, h, look));
                 }
             }
