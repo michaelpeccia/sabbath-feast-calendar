@@ -21,4 +21,11 @@
         <!-- Android 12 and newer: the app icon on the Midnight color while the app opens -->
         <item name="windowSplashScreenBackground">#120F2B</item>
     </style>
+
+    <!-- The home screen's own wallpaper shows behind the widget preview. -->
+    <style name="WidgetLookTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorAccent">#E6C27A</item>
+    </style>
 </resources>

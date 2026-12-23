@@ -1,47 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Colors, sizes and which lines show are set in SabbathWidget.java. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:padding="14dp"
-    android:background="@drawable/widget_bg">
+    android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/widget_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Sabbath begins"
-        android:textColor="#FFE3C27A"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+    <ImageView
+        android:id="@+id/kl_fill"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/kl_widget_fill"
+        android:importantForAccessibility="no" />
 
-    <TextView
-        android:id="@+id/widget_countdown"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text=""
-        android:textColor="#FFF2EEE3"
-        android:textSize="24sp"
-        android:textStyle="bold" />
+    <ImageView
+        android:id="@+id/kl_shade"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/kl_widget_shade"
+        android:importantForAccessibility="no" />
 
-    <TextView
-        android:id="@+id/widget_when"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Open the app to set your location"
-        android:textColor="#FFB9B2D6"
-        android:textSize="13sp" />
+    <ImageView
+        android:id="@+id/kl_edge"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/kl_widget_edge"
+        android:importantForAccessibility="no" />
 
-    <TextView
-        android:id="@+id/widget_feast"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text=""
-        android:textColor="#FF8B7CF0"
-        android:textSize="13sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-</LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:id="@+id/kl_bar"
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:layout_marginRight="10dp"
+            android:background="#E3C27A"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                android:text="Sabbath begins"
+                android:textColor="#E3C27A"
+                android:textSize="14dp"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="1.1"
+                android:breakStrategy="simple"
+                android:hyphenationFrequency="none"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/widget_countdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                android:text="in 2 days"
+                android:textColor="#F2EEE3"
+                android:textSize="26dp"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="1.1"
+                android:breakStrategy="simple"
+                android:hyphenationFrequency="none"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/widget_when"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="Sunset Fri 5:14 PM"
+                android:textColor="#B9B2D6"
+                android:textSize="14dp"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="1.1"
+                android:breakStrategy="simple"
+                android:hyphenationFrequency="none"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/widget_range"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:visibility="gone"
+                android:text=""
+                android:textColor="#B9B2D6"
+                android:textSize="14dp"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="1.1"
+                android:breakStrategy="simple"
+                android:hyphenationFrequency="none"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/widget_feast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Passover · Mar 22"
+                android:textColor="#8B7CF0"
+                android:textSize="14dp"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="1.1"
+                android:breakStrategy="simple"
+                android:hyphenationFrequency="none"
+                android:ellipsize="end" />
+
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

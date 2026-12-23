@@ -1,6 +1,8 @@
 package com.kingdomlifeministry.sabbathfeast;
 
 import android.content.Context;
+import android.content.Intent;
+import android.util.Log;
 
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -24,7 +26,19 @@ public class WidgetBridgePlugin extends Plugin {
             .edit()
             .putString(SabbathWidget.KEY, json)
             .apply();
-        SabbathWidget.updateAll(context);
+        // Capacitor closes the app on any uncaught error in a plugin method.
+        try {
+            SabbathWidget.updateAll(context);
+        } catch (Exception e) {
+            Log.w("SabbathWidget", "update", e);
+        }
+        call.resolve();
+    }
+
+    // Opens the look screen for every widget at once.
+    @PluginMethod
+    public void customize(PluginCall call) {
+        getActivity().startActivity(new Intent(getContext(), WidgetLookActivity.class));
         call.resolve();
     }
 }

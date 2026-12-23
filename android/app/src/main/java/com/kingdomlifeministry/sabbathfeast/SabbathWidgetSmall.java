@@ -1,9 +1,5 @@
 package com.kingdomlifeministry.sabbathfeast;
 
-// Small widget (2 x 1): label and countdown only.
+// Small starting size (2 x 1). It grows more lines as it is stretched.
 public class SabbathWidgetSmall extends SabbathWidget {
-    @Override
-    int size() {
-        return SMALL;
-    }
 }

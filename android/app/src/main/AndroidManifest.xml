@@ -61,6 +61,19 @@
                 android:resource="@xml/sabbath_widget_large_info" />
         </receiver>
 
+        <!-- Widget text size, background, transparency, font and colors -->
+        <activity
+            android:name=".WidgetLookActivity"
+            android:label="Widget look"
+            android:theme="@style/WidgetLookTheme"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
